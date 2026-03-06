@@ -66,7 +66,7 @@ function* elementImages($el) {
   if (['svg image', 'picture source', 'picture img'].some(s => $el.matches(s))) {
     if ($el.href?.baseVal)
       yield $el.href.baseVal; // SVG
-    if ($el.srcset)
+    if ($el.srcset) // TODO: should take biggest one
       yield $el.srcset.split(',')[0].trim().split(' ')[0]; // srcset
   }
 }
@@ -115,4 +115,24 @@ function createImagePopup(urlsMap) {
   document.getElementById('close-popup').addEventListener('click', () => {
     popup.remove();
   });
+
+  function handleClickOutside(e) {
+    if (!popup.contains(e.target)) {
+      e.stopPropagation();
+      popup.remove();
+      document.removeEventListener('click', handleClickOutside);
+    }
+  }
+  document.addEventListener('click', handleClickOutside);
+
+  // close on Escape
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      popup.remove();
+      document.removeEventListener('keydown', onKeyDown);
+    }
+  };
+  document.addEventListener('keydown', onKeyDown);
+
 }
